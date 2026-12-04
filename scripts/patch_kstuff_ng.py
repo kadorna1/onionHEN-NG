@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Port OnionHEN-NG's PS5 SDK and firmware 2.50 fixes onto kstuff-ng v1.02."""
+"""Port OnionHEN-NG's PS5 SDK and firmware 2.50 fixes onto kstuff-ng v1.03."""
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1] / "third_party" / "kstuff-ng"
