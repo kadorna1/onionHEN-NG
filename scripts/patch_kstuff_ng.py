@@ -1,24 +1,50 @@
 #!/usr/bin/env python3
-"""Port OnionHEN-NG's PS5 SDK and firmware 2.50 fixes onto kstuff-ng v1.03."""
+"""Apply PS5 SDK v0.45 and firmware 2.50 compatibility patches to kstuff-ng v1.04."""
 from pathlib import Path
+import re
 
 root = Path(__file__).resolve().parents[1] / "third_party" / "kstuff-ng"
 makefile = root / "Makefile"
+manager = root / "src" / "fpkg" / "fpkg_manager.c"
 source = root / "src" / "core" / "r0gdb.c"
 
 mk = makefile.read_text()
-if "$(PS5_HOMEBREW)/include" not in mk:
-    if "-DPS5KEK" not in mk:
-        raise SystemExit("kstuff-ng Makefile layout changed: missing -DPS5KEK")
-    mk = mk.replace("KSTUFF_OBS ?= 0\n", "KSTUFF_OBS ?= 0\nPS5_HOMEBREW := $(PS5_PAYLOAD_SDK)/target/user/homebrew\n", 1)
-    mk = mk.replace("-DPS5KEK", "-I$(PS5_HOMEBREW)/include -DPS5KEK", 1)
-if "$(CC) -L$(PS5_HOMEBREW)/lib -o $@" not in mk:
-    if "\t$(CC) -o $@" not in mk:
-        raise SystemExit("kstuff-ng Makefile layout changed: missing link command")
-    mk = mk.replace("\t$(CC) -o $@", "\t$(CC) -L$(PS5_HOMEBREW)/lib -o $@", 1)
-makefile.write_text(mk)
+original_mk = mk
+homebrew = "PS5_HOMEBREW := $(PS5_PAYLOAD_SDK)/target/user/homebrew"
+if homebrew not in mk:
+    anchor = "KSTUFF_OBS ?= 0\n"
+    if anchor not in mk:
+        raise SystemExit("kstuff-ng Makefile layout changed: missing KSTUFF_OBS setting")
+    mk = mk.replace(anchor, anchor + homebrew + "\n", 1)
 
-manager = root / "src" / "fpkg" / "fpkg_manager.c"
+match = re.search(r"^CPPFLAGS \+= .*?$", mk, re.MULTILINE)
+if not match:
+    raise SystemExit("kstuff-ng Makefile layout changed: missing CPPFLAGS")
+cppflags = match.group(0)
+if "-I$(PS5_HOMEBREW)/include" not in cppflags:
+    cppflags = cppflags.replace("CPPFLAGS += ", "CPPFLAGS += -I$(PS5_HOMEBREW)/include ", 1)
+if "-DPS5KEK" not in cppflags:
+    cppflags += " -DPS5KEK"
+mk = mk[:match.start()] + cppflags + mk[match.end():]
+
+if "-L$(PS5_HOMEBREW)/lib" not in mk:
+    cpp_end = re.search(r"^CPPFLAGS \+= .*?$", mk, re.MULTILINE)
+    if not cpp_end:
+        raise SystemExit("kstuff-ng Makefile layout changed: missing CPPFLAGS insertion point")
+    pos = cpp_end.end()
+    mk = mk[:pos] + "\nLDFLAGS += -L$(PS5_HOMEBREW)/lib" + mk[pos:]
+
+lines = mk.splitlines(keepends=True)
+link_index = next((i for i, line in enumerate(lines)
+                   if line.startswith("\t$(CC)") and "-o $@" in line), None)
+if link_index is None:
+    raise SystemExit("kstuff-ng Makefile layout changed: missing kstuff link command")
+if "$(LDFLAGS)" not in lines[link_index] and "-L$(PS5_HOMEBREW)/lib" not in lines[link_index]:
+    lines[link_index] = lines[link_index].replace("\t$(CC)", "\t$(CC) $(LDFLAGS)", 1)
+mk = "".join(lines)
+if mk != original_mk:
+    makefile.write_text(mk)
+
 fpkg = manager.read_text()
 if "static int kstuff_get_secflags(" not in fpkg:
     marker = "static int restore_sleep_security_flag(struct power_monitor_state *monitor)"
@@ -43,11 +69,14 @@ static int kstuff_set_secflags(uint32_t flags)
     fpkg = fpkg.replace(marker, helpers + marker, 1)
 fpkg = fpkg.replace("kernel_get_secflags(", "kstuff_get_secflags(")
 fpkg = fpkg.replace("kernel_set_secflags(", "kstuff_set_secflags(")
-manager.write_text(fpkg)
+if fpkg != manager.read_text():
+    manager.write_text(fpkg)
 
 r0 = source.read_text()
-if "(r0gdb_get_fw_version() >> 16) <= 0x270" in r0:
-    r0 = r0.replace("(r0gdb_get_fw_version() >> 16) <= 0x270", "(r0gdb_get_fw_version() >> 16) == 0x250", 1)
+old = "(r0gdb_get_fw_version() >> 16) <= 0x270"
+if old in r0:
+    r0 = r0.replace(old, "(r0gdb_get_fw_version() >> 16) == 0x250", 1)
 elif "(r0gdb_get_fw_version() >> 16) != 0x250" not in r0 and "(r0gdb_get_fw_version() >> 16) == 0x250" not in r0:
     raise SystemExit("kstuff-ng r0gdb firmware anchor block changed")
-source.write_text(r0)
+if r0 != source.read_text():
+    source.write_text(r0)

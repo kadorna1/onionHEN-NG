@@ -27,13 +27,13 @@ usage() {
 Initialize OnionHEN's pinned external payload source repositories.
 
 Submodules:
-  third_party/kstuff-ng  EchoStretch/kstuff-ng v1.03 (embedded bootstrap payload)
+  third_party/kstuff-ng  kadorna1/kstuff-ng v1.04 fork (embedded bootstrap payload)
   third_party/elfldr     kadorna1/elfldr (external first-hop loader, port 9021)
 
 The gitlink commits in this repository are authoritative. Nested kstuff
 submodules (BearSSL and isa-l_crypto) are initialized recursively. A small
 compatibility patch script ports the previous SDK v0.45 build fixes and
-the verified firmware 2.50 anchor correction onto upstream kstuff-ng v1.03.
+the verified firmware 2.50 anchor correction onto kstuff-ng v1.04, retaining the fork compatibility patches.
 
 Options:
   --from-source       Accepted for compatibility; sources are always built
@@ -80,7 +80,7 @@ main() {
 
   # Port the SDK v0.45 link paths and verified firmware 2.50 anchor fix.
   python3 "${ROOT}/scripts/patch_kstuff_ng.py"
-  ok "Kstuff v1.03 compatibility patch applied"
+  ok "Kstuff v1.04 compatibility patches applied"
 
   [[ "${FROM_SOURCE}" -eq 0 ]] || ok "source build mode selected"
   [[ "${STUB_MISSING}" -eq 0 ]] || warn "--stub-missing never creates fake payload binaries"

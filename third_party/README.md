@@ -10,7 +10,7 @@ code here makes `source/` exclusively first-party code.
 | [`cheat_support/`](cheat_support/) | Vendored source | AES, base64, miniz and SHA-256 used by cheat parsers |
 | [`keystone/`](keystone/) | Headers + prebuilt archive | ShnExt assembly support |
 | [`sha1/`](sha1/) | Vendored source | SHA-1 implementation used by ShellUI patch hashing |
-| [`kstuff-ng/`](kstuff-ng/) | Pinned submodule, upstream v1.02 | Embedded and standalone kernel payload; compatibility patch via `scripts/patch_kstuff_ng.py` |
+| [`kstuff-ng/`](kstuff-ng/) | Pinned submodule, kadorna1 fork based on upstream v1.04 | Embedded and standalone kernel payload; compatibility patch via `scripts/patch_kstuff_ng.py` |
 | [`elfldr/`](elfldr/) | Pinned submodule | External first-hop loader built as `elfldr-ps5.elf` |
 
 Third-party file names retain their upstream spelling even when it differs
@@ -40,5 +40,5 @@ rebuild the static archive with `scripts/build_keystone_ps5.sh`.
 ## Runtime-only external dependency
 
 [`elfldr-ps5.elf`](elfldr/) listens on port 9021 for the initial bootstrap.
-The external payload is built from the pinned elfldr submodule; kstuff-ng v1.02
+The external payload is built from the pinned elfldr submodule; kstuff-ng v1.04
 is embedded in OnionHEN and also staged as a standalone `kstuff.elf`.

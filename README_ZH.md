@@ -211,7 +211,7 @@ export PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk
 ./scripts/build.sh --jobs 8
 ```
 
-脚本会构建外部首次引导加载器、上游 v1.03 kstuff-ng，并按顺序构建整条嵌入链。生成的 `kstuff.elf` 会被打进最终 `OnionHEN.elf`，启动时自动加载；正常使用时，只需通过首选方式加载 `OnionHEN.elf`；另外两份 ELF 仅供回退使用，无需加载。
+脚本会构建外部首次引导加载器、kadorna1 fork（基于上游 v1.04）的 kstuff-ng，并按顺序构建整条嵌入链。生成的 `kstuff.elf` 会被打进最终 `OnionHEN.elf`，启动时自动加载；正常使用时，只需通过首选方式加载 `OnionHEN.elf`；另外两份 ELF 仅供回退使用，无需加载。
 
 使用 Docker 进行可复现构建：
 
@@ -418,7 +418,7 @@ OnionHEN 离不开 PS5 自制软件与逆向工程社区。
 
 - [PS5 Payload SDK](https://github.com/ps5-payload-dev/sdk) — Prospero 工具链与头文件
 - [ps5-payload-dev/elfldr](https://github.com/ps5-payload-dev/elfldr) — 固定版本的首次引导加载器源码；单独构建为端口 9021 使用的 `elfldr-ps5.elf`
-- [EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng) — 上游 v1.03 内核 payload 源码；嵌入 `OnionHEN.elf` 并在启动时自动加载，同时单独输出 `kstuff.elf` 供诊断/回退使用
+- [kadorna1/kstuff-ng](https://github.com/kadorna1/kstuff-ng) — 基于上游 v1.04 并保留 PS5 SDK v0.45 与固件 2.50 兼容补丁的内核 payload 源码；嵌入 `OnionHEN.elf` 并在启动时自动加载，同时单独输出 `kstuff.elf` 供诊断/回退使用
 - [onionHEN-ftpsrv-plugin](https://github.com/OnionBuddies/onionHEN-ftpsrv-plugin) — 基于 drakmor/ftpsrv 的可选外部 FTP 插件
 - [onionHEN-shadowmountplus-plugin](https://github.com/OnionBuddies/onionHEN-shadowmountplus-plugin) — 基于 Drakmor 项目的可选外部 ShadowMount+ 扫描/挂载插件
 - [libhijacker](https://github.com/astrelsky/libhijacker) — astrelsky；进程劫持与内核读写
