@@ -47,8 +47,13 @@ if mk != original_mk:
 
 fpkg = manager.read_text()
 if "static int kstuff_get_secflags(" not in fpkg:
+    include_anchor = "#include <ps5/kernel.h>"
+    if include_anchor not in fpkg:
+        raise SystemExit("kstuff-ng fpkg manager layout changed: missing kernel.h include")
+    if "#include <ps5/iommu.h>" not in fpkg:
+        fpkg = fpkg.replace(include_anchor, include_anchor + "\n#include <ps5/iommu.h>", 1)
     marker = "static int restore_sleep_security_flag(struct power_monitor_state *monitor)"
-    helpers = """/* PS5 Payload SDK v0.45 exposes generic kernel copy helpers only. */
+    helpers = """/* Match the PS5 SDK security-flag helpers omitted from SDK v0.45 headers. */
 static int kstuff_get_secflags(uint32_t *flags)
 {
     if(!flags || !KERNEL_ADDRESS_SECURITY_FLAGS)
@@ -60,7 +65,9 @@ static int kstuff_set_secflags(uint32_t flags)
 {
     if(!KERNEL_ADDRESS_SECURITY_FLAGS)
         return -1;
-    return kernel_copyin(&flags, KERNEL_ADDRESS_SECURITY_FLAGS, sizeof(flags));
+    if(kernel_get_fw_version() < 0x7000000)
+        return kernel_copyin(&flags, KERNEL_ADDRESS_SECURITY_FLAGS, sizeof(flags));
+    return kernel_iommu_copyin(&flags, KERNEL_ADDRESS_SECURITY_FLAGS, sizeof(flags));
 }
 
 """
