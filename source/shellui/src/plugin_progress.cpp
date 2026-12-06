@@ -22,7 +22,9 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
+#include <condition_variable>
 #include <cstdint>
 #include <cstring>
 #include <memory>
@@ -98,18 +100,16 @@ toolbox::ProgressAutoReturn g_plugin_auto_return({
 
 PluginProgress g_progress;
 std::atomic<uint64_t> g_session_generation{0};
-std::mutex g_worker_thread_mu;
-pthread_t g_worker_thread{};
-bool g_worker_joinable = false;
+constexpr size_t kMaxConcurrentProgressWorkers = 4;
+constexpr int kPluginLifecycleRpcTimeoutMs = 10 * 1000;
+std::mutex g_worker_tracker_mu;
+std::condition_variable g_worker_tracker_cv;
+size_t g_active_workers = 0;
 
-void join_previous_worker() {
-  std::lock_guard<std::mutex> lock(g_worker_thread_mu);
-  if (g_worker_joinable) {
-    if (!pthread_equal(pthread_self(), g_worker_thread)) {
-      (void)pthread_join(g_worker_thread, nullptr);
-    }
-    g_worker_joinable = false;
-  }
+void wait_for_workers_on_teardown() {
+  std::unique_lock<std::mutex> lock(g_worker_tracker_mu);
+  (void)g_worker_tracker_cv.wait_for(
+      lock, std::chrono::seconds(5), [] { return g_active_workers == 0; });
 }
 
 struct WorkerArgs {
@@ -709,6 +709,16 @@ bool is_custom_cancelled_cb(uint64_t generation) {
 }
 
 void *plugin_progress_worker(void *raw) {
+  struct ActiveWorkerGuard {
+    ~ActiveWorkerGuard() {
+      std::lock_guard<std::mutex> lock(g_worker_tracker_mu);
+      if (g_active_workers > 0) {
+        --g_active_workers;
+      }
+      g_worker_tracker_cv.notify_all();
+    }
+  } active_worker_guard;
+
   std::unique_ptr<WorkerArgs> args(static_cast<WorkerArgs *>(raw));
   if (!args)
     return nullptr;
@@ -745,8 +755,11 @@ void *plugin_progress_worker(void *raw) {
   }
 
   IPC_Client &ipc = IPC_Client::get_instance(false);
-  const bool ok = is_start ? ipc.start_plugin(plugin_id)
-                           : ipc.stop_plugin(plugin_id);
+  bool ok = false;
+  {
+    onion::UiThreadRpcScope plugin_rpc_cap(kPluginLifecycleRpcTimeoutMs);
+    ok = is_start ? ipc.start_plugin(plugin_id) : ipc.stop_plugin(plugin_id);
+  }
 
   if (!session_is_current(generation)) return nullptr;
 
@@ -819,13 +832,46 @@ bool plugin_progress_open_page(void) {
 
 namespace {
 bool spawn_progress_worker(WorkerArgs *args, uint64_t generation) {
-  std::lock_guard<std::mutex> lock(g_worker_thread_mu);
-  if (g_worker_joinable) {
-    (void)pthread_join(g_worker_thread, nullptr);
-    g_worker_joinable = false;
+  {
+    std::lock_guard<std::mutex> lock(g_worker_tracker_mu);
+    if (g_active_workers >= kMaxConcurrentProgressWorkers) {
+      delete args;
+      std::lock_guard<std::mutex> p_lock(g_progress.mu);
+      if (session_is_current(generation)) {
+        g_progress.state = ProgressState::Error;
+        g_progress.error = "worker_busy";
+      }
+      LOG_WARN("plugin_progress: %zu detached workers still draining; "
+               "rejecting new request without blocking UI thread",
+               g_active_workers);
+      return false;
+    }
+    ++g_active_workers;
   }
-  if (pthread_create(&g_worker_thread, nullptr, plugin_progress_worker, args) !=
-      0) {
+
+  pthread_attr_t attr;
+  const bool has_attr = (pthread_attr_init(&attr) == 0);
+  if (has_attr) {
+    (void)pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+  }
+
+  pthread_t worker_tid{};
+  const int rc = pthread_create(&worker_tid, has_attr ? &attr : nullptr,
+                                plugin_progress_worker, args);
+  if (has_attr) {
+    (void)pthread_attr_destroy(&attr);
+  }
+  if (rc == 0 && !has_attr) {
+    (void)pthread_detach(worker_tid);
+  }
+  if (rc != 0) {
+    {
+      std::lock_guard<std::mutex> lock(g_worker_tracker_mu);
+      if (g_active_workers > 0) {
+        --g_active_workers;
+      }
+      g_worker_tracker_cv.notify_all();
+    }
     delete args;
     std::lock_guard<std::mutex> p_lock(g_progress.mu);
     if (session_is_current(generation)) {
@@ -835,7 +881,6 @@ bool spawn_progress_worker(WorkerArgs *args, uint64_t generation) {
     LOG_ERROR("plugin_progress: pthread_create failed");
     return false;
   }
-  g_worker_joinable = true;
   return true;
 }
 } // namespace
@@ -848,9 +893,9 @@ bool async_progress_run(std::string title, std::string initial_phase,
     return false;
   }
 
+  /* Invalidate any prior in-flight worker; never pthread_join on UI thread. */
   const uint64_t generation =
       g_session_generation.fetch_add(1, std::memory_order_acq_rel) + 1;
-  join_previous_worker();
 
   {
     std::lock_guard<std::mutex> lock(g_progress.mu);
@@ -888,9 +933,9 @@ void plugin_progress_show(std::string_view plugin_id, bool start) {
     display_name = it->name;
   }
 
+  /* Invalidate any prior in-flight worker; never pthread_join on UI thread. */
   const uint64_t generation =
       g_session_generation.fetch_add(1, std::memory_order_acq_rel) + 1;
-  join_previous_worker();
 
   const std::string pid_copy(plugin_id);
   {
@@ -997,7 +1042,7 @@ void shellui_poll_plugin_progress(void) {
 
 void plugin_progress_teardown(void) {
   g_session_generation.fetch_add(1, std::memory_order_acq_rel);
-  join_previous_worker();
+  wait_for_workers_on_teardown();
   std::lock_guard<std::mutex> lock(g_progress.mu);
   g_progress.pending_element_reset.clear();
   reset_progress_locked();

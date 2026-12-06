@@ -33,6 +33,7 @@ along with this program; see the file COPYING. If not, see
 #include <onion/notify.h>
 #include <onion/proc_query.h>
 #include <onion/ready.h>
+#include <onion/shellui_instance_lock.hpp>
 
 #include <atomic>
 #include <cstring>
@@ -75,9 +76,12 @@ constexpr size_t kMprotectProbeSize = 100;
 constexpr int kProtRwx = 0x7; // PROT_READ | PROT_WRITE | PROT_EXEC
 constexpr uint32_t kFw3xxMaxExclusive = 0x4000042;
 constexpr uint32_t kFw6xxMin = 0x6000000;
-constexpr uint64_t kMainThreadHandoffTimeoutMs = 2000;
+constexpr uint64_t kMainThreadForegroundHandoffTimeoutMs = 12000;
+constexpr uint64_t kMainThreadBackgroundHandoffTimeoutMs = 2000;
 constexpr uint64_t kReloadWaitCapMs = 5000;
 constexpr useconds_t kStartupWaitPollUs = 20 * 1000;
+
+std::atomic<bool> g_deferred_ui_scene_init_pending{false};
 
 // XOR key material used for version string + toolbox XML (base64 of "SISTR0_I_SEE_YOU").
 constexpr const char* kXorKeyB64 = "U0lTVFIwX0lfU0VFX1lPVQ==";
@@ -749,18 +753,31 @@ void setup_proc_hooks() {
       });
 }
 
-bool run_deferred_shellui_init(const char* thread_tag) {
+bool run_deferred_shellui_init(const char* thread_tag, bool on_ui_main_thread) {
   auto& rt = onion::shellui::runtime();
   LOG_DEBUG("Running ShellUI Mono init & hooks on %s...", thread_tag);
 
-  if (!init_version_string(rt.boot_sw))
-    return false;
+  if (on_ui_main_thread) {
+    if (!init_version_string(rt.boot_sw))
+      return false;
+  }
 
   ShellImages images;
   if (!load_shell_images(images))
     return false;
-  if (!resolve_game_container(images.app_system))
-    return false;
+
+  if (on_ui_main_thread) {
+    if (!resolve_game_container(images.app_system))
+      return false;
+    g_deferred_ui_scene_init_pending.store(false, std::memory_order_release);
+  } else {
+    /*
+     * Never invoke UILib/PUI scene-graph methods (SetVersionString,
+     * LayerManager.FindContainerSceneByPath) from the background inject worker:
+     * defer them to the first OnRender_Hook frame on the PUI UI main thread.
+     */
+    g_deferred_ui_scene_init_pending.store(true, std::memory_order_release);
+  }
 
   if (!install_hooks(images))
     return false;
@@ -807,7 +824,7 @@ void shellui_startup_on_render_tick(void) {
   const uint64_t now_ms = startup_monotonic_ms();
 
   if (coordinator.try_claim_main_thread_init()) {
-    if (run_deferred_shellui_init("UI main thread")) {
+    if (run_deferred_shellui_init("UI main thread", /*on_ui_main_thread=*/true)) {
       const bool need_home = shellui_has_pending_home_reload();
       coordinator.mark_main_thread_init_done(need_home, now_ms);
       LOG_DEBUG("Main-thread init complete (need_home=%d)",
@@ -819,6 +836,17 @@ void shellui_startup_on_render_tick(void) {
     }
     in_startup_tick.store(false, std::memory_order_release);
     return;
+  }
+
+  if (shellui_hooks_are_ready() &&
+      g_deferred_ui_scene_init_pending.exchange(false,
+                                                std::memory_order_acq_rel)) {
+    auto& rt = runtime();
+    LOG_DEBUG("Completing deferred UI-thread version & Game scene binding");
+    (void)init_version_string(rt.boot_sw);
+    if (rt.mono.app_system_img) {
+      (void)resolve_game_container(rt.mono.app_system_img);
+    }
   }
 
   const StartupTickAction action = coordinator.tick_ui_frame(now_ms);
@@ -869,6 +897,16 @@ int main(int argc, char const* argv[]) {
    * ShellUI is simply not captured.
    */
   onion_log_configure("ShellUI", "/user/data/OnionHEN/OnionHEN.log");
+
+  onion::ShelluiInstanceLock instance_lock;
+  if (instance_lock.try_acquire(pid) ==
+      onion::ShelluiInstanceLock::Result::AlreadyActiveInSamePid) {
+    LOG_WARN("Duplicate shellui.elf injection detected in SceShellUI pid=%d; "
+             "re-publishing readiness and exiting without re-hooking",
+             static_cast<int>(pid));
+    (void)onion_ready_signal_pid(ONION_READY_TOOLBOX, pid);
+    return 0;
+  }
 
   if (!resolve_native_symbols(pid))
     return -1;
@@ -924,11 +962,20 @@ int main(int argc, char const* argv[]) {
 
   const bool render_hooked = install_early_guard_hooks();
   if (render_hooked) {
-    LOG_DEBUG("Waiting for PUI main thread to run ShellUI init...");
+    const bool big_app_active =
+        sceSystemServiceGetAppIdOfRunningBigApp &&
+        sceSystemServiceGetAppIdOfRunningBigApp() >= 0;
+    const uint64_t handoff_timeout_ms =
+        big_app_active ? kMainThreadBackgroundHandoffTimeoutMs
+                       : kMainThreadForegroundHandoffTimeoutMs;
+    LOG_DEBUG("Waiting up to %llu ms for PUI main thread to run ShellUI init "
+              "(big_app=%d)...",
+              static_cast<unsigned long long>(handoff_timeout_ms),
+              big_app_active ? 1 : 0);
     while (coordinator.phase() ==
                onion::shellui::StartupPhase::WaitingForMainThread &&
            (onion::shellui::startup_monotonic_ms() - begin_ms) <
-               kMainThreadHandoffTimeoutMs) {
+               handoff_timeout_ms) {
       usleep(kStartupWaitPollUs);
     }
   }
@@ -936,12 +983,14 @@ int main(int argc, char const* argv[]) {
   /*
    * If PUI.Application.Update could not be hooked or did not tick within the
    * handoff window (e.g., ShellUI paused behind a game), atomically claim the
-   * worker fallback so boot never stalls.
+   * worker fallback so boot never stalls. UI-only scene bindings remain
+   * deferred until the first OnRender_Hook tick.
    */
   if (coordinator.try_claim_worker_fallback_init()) {
     LOG_WARN("PUI main-thread handoff unavailable/timed out; falling back to "
-             "inject worker");
-    if (run_deferred_shellui_init("inject worker fallback")) {
+             "inject worker (UI scene binding deferred to OnRender)");
+    if (run_deferred_shellui_init("inject worker fallback",
+                                  /*on_ui_main_thread=*/false)) {
       coordinator.mark_worker_fallback_done();
     } else {
       coordinator.mark_failed();

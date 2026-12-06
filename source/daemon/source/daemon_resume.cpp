@@ -16,9 +16,18 @@
 
 #include <atomic>
 #include <csignal>
+#include <time.h>
 #include <unistd.h>
 
 namespace {
+
+uint64_t resume_monotonic_ms() noexcept {
+  struct timespec ts = {};
+  if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0)
+    return 0;
+  return static_cast<uint64_t>(ts.tv_sec) * 1000ull +
+         static_cast<uint64_t>(ts.tv_nsec / 1000000ull);
+}
 
 constexpr uint32_t kAwakeCheckMs = 1000;
 constexpr uint32_t kStandbyCheckMs = 250;
@@ -75,7 +84,8 @@ void on_resume_timer(uintptr_t, void *opaque) {
     const DaemonPowerState power_state = daemon_power_state_get();
     const bool sleeping = daemon_power_state_is_sleeping(power_state);
     if (toolbox_poll_resume_recovery(
-            sleeping, power_state == DaemonPowerState::Working)) {
+            sleeping, power_state == DaemonPowerState::Working,
+            resume_monotonic_ms())) {
       LOG_INFO("rest: WORKING transition; starting recovery transaction");
       self->phase = ResumePhase::Settling;
       (void)self->reactor->set_oneshot_timer(

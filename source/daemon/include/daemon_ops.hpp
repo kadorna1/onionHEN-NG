@@ -84,7 +84,8 @@ void toolbox_on_resume();
 /** Stop and join any in-flight deferred toolbox rest-inject worker. */
 void toolbox_inject_stop() noexcept;
 /** Poll power-state transition + deferred NOTE_EXEC flag for resume recovery. */
-bool toolbox_poll_resume_recovery(bool is_sleeping, bool is_working) noexcept;
+bool toolbox_poll_resume_recovery(bool is_sleeping, bool is_working,
+                                  uint64_t now_ms = 0) noexcept;
 
 /** Re-bind the TCP :9048 listener after resume or accept failure. */
 void control_tcp_restart();

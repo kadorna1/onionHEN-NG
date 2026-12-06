@@ -27,6 +27,7 @@
 #include "app_lifecycle_runtime.hpp"
 #include "globalconf.hpp"
 #include "target_patch_runtime.hpp"
+#include "toolbox_injection.hpp"
 
 #include <onion/app_jailbreak_policy.hpp>
 #include <onion/app_lifecycle.hpp>
@@ -137,8 +138,6 @@ constexpr const char *kJailbreakReqNames[] = {
     "etahen_jailbreak",
     "onionhen_jailbreak",
 };
-constexpr const char *kShellUiTitleId = "NPXS40087";
-constexpr const char *kShellUiProcessName = "SceShellUI";
 constexpr uintptr_t kReconcileBurstTimerIdent = 1;
 constexpr uintptr_t kReconcileFallbackTimerIdent = 2;
 
@@ -162,12 +161,17 @@ ExecIdentity read_exec_identity(pid_t pid) {
   return id;
 }
 
-bool identity_is_shellui(const ExecIdentity &id) {
-  if (id.name_rc == 0 &&
-      std::strcmp(id.process_name, kShellUiProcessName) == 0) {
-    return true;
+bool identity_is_shellui(pid_t pid, const ExecIdentity &id) {
+  if (!onion::is_shellui_exec_identity(id.name_rc, id.process_name,
+                                       id.app_info_rc, id.tid)) {
+    return false;
   }
-  return id.app_info_rc == 0 && id.tid == kShellUiTitleId;
+  /* When sceKernelGetProcessName failed transiently, confirm via sysctl that
+   * this PID is actually SceShellUI and not an exiting NPXS40087 helper. */
+  if (id.name_rc != 0) {
+    return pid > 1 && get_shellui_pid() == static_cast<int>(pid);
+  }
+  return true;
 }
 
 bool is_whitelisted_app(const std::string &tid,
@@ -569,7 +573,7 @@ private:
     pid_t started_pid = -1;
     if (event.fflags & NOTE_EXEC) {
       const ExecIdentity id = read_exec_identity(pid);
-      if (identity_is_shellui(id)) {
+      if (identity_is_shellui(pid, id)) {
         LOG_DEBUG("[lifecycle] SysCore EXEC SceShellUI pid=%d",
                   static_cast<int>(pid));
         toolbox_on_new_shellui(pid);
