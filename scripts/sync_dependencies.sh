@@ -2,7 +2,7 @@
 # Initialize pinned external source dependencies for OnionHEN-NG.
 #
 # Both payloads are built from the exact gitlink revisions recorded in this
-# repository. Kstuff-ng is embedded in OnionHEN.elf and auto-loaded during
+# repository. Kstuff-ng is embedded in OnionHEN-NG.elf and auto-loaded during
 # bootstrap; a standalone kstuff.elf is also staged. The external elfldr supplies
 # the first-hop listener on port 9021; OnionHEN builds its private :9020 loader.
 

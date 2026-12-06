@@ -580,7 +580,7 @@
         "notify.account.already": "Ez a fiók már aktiválva van",
         "notify.account.failed": "A fiókaktiválás sikertelen",
         "notify.account.invalid": "Az aktuális felhasználói fiók nem olvasható",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.pkg.install_started": "A rendszertelepítő elfogadta a kérést. Kövesse a folyamatot az Értesítésekben.",
         "notify.pkg.install_failed": "A PKG telepítése nem indítható el (hiba %d).",
         "notify.pkg.install_started_fmt": "%s telepítése folyamatban. Kövesse az Értesítésekben.",

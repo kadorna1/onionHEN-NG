@@ -103,6 +103,7 @@ string(REGEX REPLACE "[^A-Za-z0-9._+-]" "-" _version "${_version}")
 string(CONCAT _contents
     "#pragma once\n\n"
     "/* Generated at build time. Do not edit. */\n"
+    "#define ONIONHEN_PRODUCT_NAME \"OnionHEN-NG\"\n"
     "#define ONIONHEN_VERSION \"${_version}\"\n"
     "#define ONIONHEN_AUTHOR \"麒麟/0xp0co\"\n")
 

@@ -7,7 +7,7 @@
 #   3) build and stage the pinned first-hop elfldr and kstuff-ng payloads
 #   4) build daemon + util
 #   5) build bootstrapper  (-> bin/bootstrapper.elf + .lzma)
-#   6) build unpacker / OnionHEN.elf   (embeds bootstrapper.elf.lzma)
+#   6) build unpacker / OnionHEN-NG.elf   (embeds bootstrapper.elf.lzma)
 #
 # Usage:
 #   export PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk
@@ -62,7 +62,7 @@ Options:
   --cache-dir <path>   Download cache directory (default: <repo>/.cache/dependencies)
   --stub-missing       Create tiny placeholder ELFs if external blobs are missing
                        (links, but NOT for real hardware)
-  --skip-unpacker      Stop after bootstrapper (no OnionHEN.elf unpacker)
+  --skip-unpacker      Stop after bootstrapper (no OnionHEN-NG.elf unpacker)
   --skip-dependency-sync
                        Do not call scripts/sync_dependencies.sh
   --force-dependency-sync
@@ -364,8 +364,8 @@ main() {
   done
 
   if [[ "${SKIP_UNPACKER}" -eq 0 ]]; then
-    [[ -f "${BIN}/OnionHEN.elf" ]] || die "missing expected artifact: ${BIN}/OnionHEN.elf"
-    ok "final payload: ${BIN}/OnionHEN.elf"
+    [[ -f "${BIN}/OnionHEN-NG.elf" ]] || die "missing expected artifact: ${BIN}/OnionHEN-NG.elf"
+    ok "final payload: ${BIN}/OnionHEN-NG.elf"
   fi
 
   log "Build finished"
@@ -374,7 +374,7 @@ main() {
   ls -lah "${BIN}" 2>/dev/null || true
   echo
   if [[ "${SKIP_UNPACKER}" -eq 0 ]]; then
-    (cd "${BIN}" && sha256sum OnionHEN.elf elfldr-ps5.elf kstuff.elf > SHA256SUMS.txt)
+    (cd "${BIN}" && sha256sum OnionHEN-NG.elf elfldr-ps5.elf kstuff.elf > SHA256SUMS.txt)
   else
     (cd "${BIN}" && sha256sum elfldr-ps5.elf kstuff.elf > SHA256SUMS.txt)
   fi

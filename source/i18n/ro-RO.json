@@ -580,7 +580,7 @@
         "notify.account.already": "Acest cont este deja activat",
         "notify.account.failed": "Activarea contului a eșuat",
         "notify.account.invalid": "Nu s-a putut citi contul de utilizator curent",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.pkg.install_started": "Instalatorul de sistem a acceptat cererea. Urmăriți progresul în Notificări.",
         "notify.pkg.install_failed": "Nu s-a putut porni instalarea PKG (eroare %d).",
         "notify.pkg.install_started_fmt": "Se instalează %s. Urmăriți progresul în Notificări.",

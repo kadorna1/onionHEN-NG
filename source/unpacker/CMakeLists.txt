@@ -21,6 +21,7 @@ add_executable(OnionHEN
 onion_configure_executable(OnionHEN
   C_STANDARD 11
   CXX_STANDARD 20
+  OUTPUT_NAME "OnionHEN-NG.elf"
   NO_GC_SECTIONS
   NO_CXX_PEDANTIC
   RELEASE_O3

@@ -580,7 +580,7 @@
         "notify.account.already": "Αυτός ο λογαριασμός είναι ήδη ενεργοποιημένος",
         "notify.account.failed": "Η ενεργοποίηση λογαριασμού απέτυχε",
         "notify.account.invalid": "Δεν ήταν δυνατή η ανάγνωση του τρέχοντος λογαριασμού χρήστη",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.pkg.install_started": "Το πρόγραμμα εγκατάστασης αποδέχτηκε το αίτημα. Δείτε την πρόοδο στις Ειδοποιήσεις.",
         "notify.pkg.install_failed": "Δεν ήταν δυνατή η έναρξη εγκατάστασης PKG (σφάλμα %d).",
         "notify.pkg.install_started_fmt": "Εγκατάσταση %s. Δείτε την πρόοδο στις Ειδοποιήσεις.",

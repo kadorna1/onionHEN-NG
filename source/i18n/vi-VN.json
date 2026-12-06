@@ -580,7 +580,7 @@
         "notify.account.already": "Tài khoản này đã được kích hoạt",
         "notify.account.failed": "Kích hoạt tài khoản thất bại",
         "notify.account.invalid": "Không đọc được tài khoản người dùng hiện tại",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.pkg.install_started": "Trình cài đặt hệ thống đã nhận yêu cầu. Theo dõi tiến trình trong Thông báo.",
         "notify.pkg.install_failed": "Không thể bắt đầu cài đặt PKG (lỗi %d).",
         "notify.pkg.install_started_fmt": "Đang cài đặt %s. Theo dõi tiến trình trong Thông báo.",

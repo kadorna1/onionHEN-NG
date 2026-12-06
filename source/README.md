@@ -36,7 +36,7 @@ export PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk
 ./scripts/build.sh
 ```
 
-Configures with `prospero-cmake` and builds all libraries, `shellui`, `onion_elfldr_server`, `daemon`, `util`, `bootstrapper` (LZMA packed), and `OnionHEN.elf` in one Ninja pass.
+Configures with `prospero-cmake` and builds all libraries, `shellui`, `onion_elfldr_server`, `daemon`, `util`, `bootstrapper` (LZMA packed), and `OnionHEN-NG.elf` in one Ninja pass.
 See [`../third_party/README.md`](../third_party/README.md) and
 `./scripts/build.sh --help`.
 

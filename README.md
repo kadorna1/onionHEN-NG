@@ -18,7 +18,7 @@ Hotfix 4 candidate based on stable OnionHEN-NG 1.0.0 Hotfix 3 and upstream Onion
 ## Runtime requirements
 
 - A jailbroken PS5 and a compatible kernel exploit are required; OnionHEN does not include an exploit.
-- After each cold boot, load only `OnionHEN.elf` with your preferred loading method. `elfldr-ps5.elf` and `kstuff.elf` are optional fallback downloads and are not required for normal startup.
+- After each cold boot, load only `OnionHEN-NG.elf` with your preferred loading method. `elfldr-ps5.elf` and `kstuff.elf` are optional fallback downloads and are not required for normal startup.
 - OnionHEN automatically loads its embedded kstuff-ng v1.04 payload only when the kstuff capability is not already active.
 - OnionHEN plugin API v0.0.3 is required. Plugins built for API v0.0.1 or v0.0.2 are incompatible.
 - Do not run OnionHEN with etaHEN, CheatRunner, PHU Tools, YonCore, or Kylin Core. OnionHEN exits when it detects stock competing injectors.
@@ -36,7 +36,7 @@ The build script synchronizes kstuff-ng and elfldr, applies the local kstuff com
 
 ## Release files
 
-- `OnionHEN.elf` — main payload with embedded kstuff-ng v1.04
+- `OnionHEN-NG.elf` — main payload with embedded kstuff-ng v1.04
 - `elfldr-ps5.elf` — optional first-hop fallback loader for port 9021
 - `kstuff.elf` — optional standalone kstuff-ng v1.04 fallback payload
 - `SHA256SUMS.txt` — SHA-256 checksums for the ELF files
@@ -44,6 +44,11 @@ The build script synchronizes kstuff-ng and elfldr, applies the local kstuff com
 ## Donations
 
 If this work is useful to you, donations are welcome: [PayPal.me/imsobrokeitsnotevenf](https://paypal.me/imsobrokeitsnotevenf).
+
+## Credits for this fork
+
+- [kadorna1](https://github.com/kadorna1) — OnionHEN-NG integration and the firmware-specific Rest Mode state selection.
+- [aydencharles](https://github.com/aydencharles) and OnionHEN contributors — upstream project and Rest Mode lifecycle changes.
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Original fork README (preserved verbatim)

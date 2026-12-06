@@ -580,7 +580,7 @@
         "notify.account.already": "Akun ini sudah diaktifkan",
         "notify.account.failed": "Aktivasi akun gagal",
         "notify.account.invalid": "Tidak dapat membaca akun pengguna saat ini",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.pkg.install_started": "Pemasang sistem menerima permintaan paket. Pantau progres di Notifikasi.",
         "notify.pkg.install_failed": "Tidak dapat memulai pemasangan PKG (galat %d).",
         "notify.pkg.install_started_fmt": "Memasang %s. Pantau progres di Notifikasi.",

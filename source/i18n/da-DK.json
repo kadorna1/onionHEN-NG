@@ -580,7 +580,7 @@
         "notify.account.already": "Denne konto er allerede aktiveret",
         "notify.account.failed": "Kontoaktivering mislykkedes",
         "notify.account.invalid": "Kunne ikke læse den aktuelle brugerkonto",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.pkg.install_started": "Systeminstallationsprogrammet accepterede anmodningen. Følg status i Meddelelser.",
         "notify.pkg.install_failed": "Kunne ikke starte PKG-installationen (fejl %d).",
         "notify.pkg.install_started_fmt": "Installerer %s. Følg status i Meddelelser.",

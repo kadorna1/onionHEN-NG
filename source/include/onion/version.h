@@ -5,6 +5,10 @@
 #define ONIONHEN_VERSION "unversioned"
 #endif
 
+#ifndef ONIONHEN_PRODUCT_NAME
+#define ONIONHEN_PRODUCT_NAME "OnionHEN-NG"
+#endif
+
 #ifndef ONIONHEN_AUTHOR
 #define ONIONHEN_AUTHOR "麒麟/0xp0co"
 #endif

@@ -583,7 +583,7 @@
         "notify.account.already": "此帳號已啟用",
         "notify.account.failed": "帳號啟用失敗",
         "notify.account.invalid": "無法讀取目前使用者帳號",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.file_browser.imported_fmt": "已匯入 %s",
         "notify.file_browser.replaced_fmt": "已取代 %s",
         "notify.file_browser.already_in_place_fmt": "%s 已經匯入過了，無需重複操作",

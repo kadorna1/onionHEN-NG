@@ -21,7 +21,7 @@ OnionHEN 是 PS5 的 All-in-One Homebrew Enabler，提供提权、后台服务�
 [WebKit / IPV6 等 Kernel Exploit]
         │
         ▼
-  OnionHEN.elf  (unpacker)
+  OnionHEN-NG.elf  (unpacker)
         │  LZMA 解压内嵌 bootstrapper
         │  经 9021 送出 bootstrapper.elf
         ▼
@@ -63,7 +63,7 @@ daemon.elf ────────┤         ▼ LZMA
 onion_elfldr.elf ──┘    bootstrapper.elf.lzma
                             │
                             ▼ 嵌入
-                       OnionHEN.elf  (最终用户 payload)
+                       OnionHEN-NG.elf  (最终用户 payload)
 ```
 
 运行时 `bootstrapper.elf` 将 `onion_elfldr.elf`、`util.elf`、`daemon.elf`、`shellui.elf` 校验落盘至 `/data/OnionHEN/bin/` 并在 `/system_tmp/onionhen/runtime_bins.manifest` 发布当次引导权威大小与 SHA-1 清单；`daemon.elf` 不再重复 `.incbin` 大体积 ELF（释放 ~14.5 MB 常驻内存），仅在需要时按清单校验后通过私有 `:9020` `file:` URI 拉起 `util.elf`，或按需读入堆内存完成 `:9021` 裸字节恢复 / `SceShellUI` 注入后立即释放。
@@ -72,7 +72,7 @@ onion_elfldr.elf ──┘    bootstrapper.elf.lzma
 
 1. 依赖检查与兼容 sync（不再下载或嵌入 kstuff）
 2. CMake configure（`prospero-cmake` + Ninja）
-3. 单次全量 `cmake --build` 按依赖图并行产出内部库、`shellui.elf`、`onion_elfldr.elf`、`util.elf`、`daemon.elf`、`bootstrapper.elf`（及 `.lzma` 打包）与最终 `OnionHEN.elf`
+3. 单次全量 `cmake --build` 按依赖图并行产出内部库、`shellui.elf`、`onion_elfldr.elf`、`util.elf`、`daemon.elf`、`bootstrapper.elf`（及 `.lzma` 打包）与最终 `OnionHEN-NG.elf`
 
 > 用户 Payload 使用裸 `.elf` 文件，存放在 `/data/OnionHEN/payloads/`
 > 或 USB 的 `.../payloads/` 目录。插件也是标准 `.elf`，但必须包含
@@ -92,7 +92,7 @@ OnionHEN/
 │   ├── daemon/       # 核心守护
 │   ├── util/         # 工具守护（金手指、IPC 等）
 │   ├── shellui/      # Toolbox
-│   ├── unpacker/     # 最终 OnionHEN.elf
+│   ├── unpacker/     # 最终 OnionHEN-NG.elf
 │   ├── onion_elfldr_server/ # 私有 9020 运行时加载器
 │   ├── libNineS/     # ShellUI 注入编排
 │   ├── libonion_*    # 共享内部静态库（ipc/settings/proc/platform/ready/detour/fps/patch/payload/conflict/elfldr/sprx/rtld/lifecycle/plugin_*）
@@ -108,7 +108,7 @@ OnionHEN/
 
 ## 2. 模块职责
 
-### 2.1 `unpacker` → `OnionHEN.elf`
+### 2.1 `unpacker` → `OnionHEN-NG.elf`
 
 - 用户侧最终 payload
 - 内嵌 **LZMA 压缩** 的 `bootstrapper.elf`
@@ -530,7 +530,7 @@ Host Service handler 仍属于后续集成。
 ## 6. 架构特点小结
 
 1. **分层嵌入**  
-   用户只下发一个 `OnionHEN.elf`，内部层层解压/拉起全套服务。
+   用户只下发一个 `OnionHEN-NG.elf`，内部层层解压/拉起全套服务。
 
 2. **双守护进程**  
    critical（注入/监视）与 util（网络/IO）分离，util 可崩溃恢复。

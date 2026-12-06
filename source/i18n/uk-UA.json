@@ -580,7 +580,7 @@
         "notify.account.already": "Цей обліковий запис уже активовано",
         "notify.account.failed": "Активація облікового запису не вдалася",
         "notify.account.invalid": "Не вдалося прочитати поточний обліковий запис користувача",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.pkg.install_started": "Системний інсталятор прийняв запит. Стежте за перебігом у Сповіщеннях.",
         "notify.pkg.install_failed": "Не вдалося розпочати встановлення PKG (помилка %d).",
         "notify.pkg.install_started_fmt": "Встановлення %s. Стежте за перебігом у Сповіщеннях.",

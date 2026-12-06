@@ -580,7 +580,7 @@
         "notify.account.already": "Tento účet je již aktivován",
         "notify.account.failed": "Aktivace účtu selhala",
         "notify.account.invalid": "Nelze přečíst aktuální uživatelský účet",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.pkg.install_started": "Systémový instalátor přijal požadavek. Průběh sledujte v Oznámeních.",
         "notify.pkg.install_failed": "Nepodařilo se spustit instalaci PKG (chyba %d).",
         "notify.pkg.install_started_fmt": "Instaluji %s. Průběh sledujte v Oznámeních.",

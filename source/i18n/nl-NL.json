@@ -580,7 +580,7 @@
         "notify.account.already": "Dit account is al geactiveerd",
         "notify.account.failed": "Accountactivering mislukt",
         "notify.account.invalid": "Kan het huidige gebruikersaccount niet lezen",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.pkg.install_started": "Het systeeminstallatieprogramma heeft het verzoek geaccepteerd. Volg de voortgang bij Meldingen.",
         "notify.pkg.install_failed": "Kan PKG-installatie niet starten (fout %d).",
         "notify.pkg.install_started_fmt": "%s wordt geïnstalleerd. Volg de voortgang bij Meldingen.",

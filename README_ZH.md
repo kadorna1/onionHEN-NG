@@ -62,7 +62,7 @@ OnionHEN 面向已越狱的 PS5，提供一套能日常使用、也方便维护�
 
 - **ShellUI 工具箱** — 注入 PS5 ShellUI 的设置页
 - **系统准备** — 提权、重新挂载文件系统、阻断系统更新分区
-- **fSELF / fPKG** — 使用固定版本的 `kstuff-ng`；它已嵌入 `OnionHEN.elf`，并在 bootstrap 阶段自动加载
+- **fSELF / fPKG** — 使用固定版本的 `kstuff-ng`；它已嵌入 `OnionHEN-NG.elf`，并在 bootstrap 阶段自动加载
 - **插件运行时** — 发现、校验、启动、停止和删除带 descriptor 的插件 ELF
 - **PS5 FTP 服务器** — 由可选的外部 `onionHEN-ftpsrv-plugin` 提供
 - **ShadowMount+** — 由可选的外部 `onionHEN-shadowmountplus-plugin` 提供
@@ -79,7 +79,7 @@ OnionHEN 面向已越狱的 PS5，提供一套能日常使用、也方便维护�
 - **统一配置** — 工具箱和守护进程共用一份带版本号的 `config.ini`
 
 OnionHEN 不内置内核漏洞。第一次引导仍需要外部 **9021** 上的
-`elfldr-ps5.elf`。当前 `kstuff-ng` 会嵌入 `OnionHEN.elf`，并在
+`elfldr-ps5.elf`。当前 `kstuff-ng` 会嵌入 `OnionHEN-NG.elf`，并在
 bootstrap 阶段自动加载。之后会启动自己的私有 **9020** 加载器，
 用于加载后续 ELF 和用户 payload。
 
@@ -95,7 +95,7 @@ bootstrap 阶段自动加载。之后会启动自己的私有 **9020** 加载器
 ### 加载 OnionHEN
 
 1. 运行内核漏洞利用，并加载构建产物 `elfldr-ps5.elf`，启动外部 **9021** 首次引导服务。
-2. 通过该加载器发送 `OnionHEN.elf`。
+2. 通过该加载器发送 `OnionHEN-NG.elf`。
 3. OnionHEN 会自动加载内嵌的 `kstuff-ng`，并等待 RWX `mprotect` 能力启用，然后启动自己的服务。
 4. 打开 PS5 设置，进入 OnionHEN 工具箱。
 
@@ -104,7 +104,7 @@ bootstrap 阶段自动加载。之后会启动自己的私有 **9020** 加载器
 外部 **9021** 加载器仍负责首次引导传输和恢复。
 
 ```text
-OnionHEN.elf → bootstrapper → onion_elfldr.elf (:9020) → util.elf → daemon.elf → Toolbox
+OnionHEN-NG.elf → bootstrapper → onion_elfldr.elf (:9020) → util.elf → daemon.elf → Toolbox
 ```
 
 外部插件由 daemon 发现并启动。启动时会通过 `mprotect` 能力探测确认内嵌 Kstuff 已真正初始化；如果自动加载失败，OnionHEN 会明确报错并停止启动。
@@ -211,7 +211,7 @@ export PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk
 ./scripts/build.sh --jobs 8
 ```
 
-脚本会构建外部首次引导加载器、kadorna1 fork（基于上游 v1.04）的 kstuff-ng，并按顺序构建整条嵌入链。生成的 `kstuff.elf` 会被打进最终 `OnionHEN.elf`，启动时自动加载；正常使用时，只需通过首选方式加载 `OnionHEN.elf`；另外两份 ELF 仅供回退使用，无需加载。
+脚本会构建外部首次引导加载器、kadorna1 fork（基于上游 v1.04）的 kstuff-ng，并按顺序构建整条嵌入链。生成的 `kstuff.elf` 会被打进最终 `OnionHEN-NG.elf`，启动时自动加载；正常使用时，只需通过首选方式加载 `OnionHEN-NG.elf`；另外两份 ELF 仅供回退使用，无需加载。
 
 使用 Docker 进行可复现构建：
 
@@ -236,7 +236,7 @@ docker compose run --rm onionhen-build
 
 | 路径 | 说明 |
 | --- | --- |
-| `build/bin/OnionHEN.elf` | 发送到主机的最终 payload |
+| `build/bin/OnionHEN-NG.elf` | 发送到主机的最终 payload |
 | `build/bin/bootstrapper.elf` | 未压缩的 bootstrapper |
 | `build/bin/bootstrapper.elf.lzma` | 嵌入最终 payload 的 bootstrapper |
 | `build/bin/daemon.elf` | 关键守护进程 |
@@ -418,7 +418,7 @@ OnionHEN 离不开 PS5 自制软件与逆向工程社区。
 
 - [PS5 Payload SDK](https://github.com/ps5-payload-dev/sdk) — Prospero 工具链与头文件
 - [ps5-payload-dev/elfldr](https://github.com/ps5-payload-dev/elfldr) — 固定版本的首次引导加载器源码；单独构建为端口 9021 使用的 `elfldr-ps5.elf`
-- [kadorna1/kstuff-ng](https://github.com/kadorna1/kstuff-ng) — 基于上游 v1.04 并保留 PS5 SDK v0.45 与固件 2.50 兼容补丁的内核 payload 源码；嵌入 `OnionHEN.elf` 并在启动时自动加载，同时单独输出 `kstuff.elf` 供诊断/回退使用
+- [kadorna1/kstuff-ng](https://github.com/kadorna1/kstuff-ng) — 基于上游 v1.04 并保留 PS5 SDK v0.45 与固件 2.50 兼容补丁的内核 payload 源码；嵌入 `OnionHEN-NG.elf` 并在启动时自动加载，同时单独输出 `kstuff.elf` 供诊断/回退使用
 - [onionHEN-ftpsrv-plugin](https://github.com/OnionBuddies/onionHEN-ftpsrv-plugin) — 基于 drakmor/ftpsrv 的可选外部 FTP 插件
 - [onionHEN-shadowmountplus-plugin](https://github.com/OnionBuddies/onionHEN-shadowmountplus-plugin) — 基于 Drakmor 项目的可选外部 ShadowMount+ 扫描/挂载插件
 - [libhijacker](https://github.com/astrelsky/libhijacker) — astrelsky；进程劫持与内核读写

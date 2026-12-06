@@ -580,7 +580,7 @@
         "notify.account.already": "Esta conta já está ativada",
         "notify.account.failed": "Falha ao ativar a conta",
         "notify.account.invalid": "Não foi possível ler a conta do utilizador atual",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.pkg.install_started": "O instalador do sistema aceitou o pedido. Acompanhe o progresso nas Notificações.",
         "notify.pkg.install_failed": "Não foi possível iniciar a instalação do PKG (erro %d).",
         "notify.pkg.install_started_fmt": "A instalar %s. Acompanhe o progresso nas Notificações.",

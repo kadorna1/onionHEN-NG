@@ -580,7 +580,7 @@
         "notify.account.already": "Tämä tili on jo aktivoitu",
         "notify.account.failed": "Tilin aktivointi epäonnistui",
         "notify.account.invalid": "Nykyistä käyttäjätiliä ei voitu lukea",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.pkg.install_started": "Järjestelmän asennusohjelma hyväksyi pyynnön. Seuraa edistymistä Ilmoituksissa.",
         "notify.pkg.install_failed": "PKG-asennusta ei voitu käynnistää (virhe %d).",
         "notify.pkg.install_started_fmt": "Asennetaan %s. Seuraa edistymistä Ilmoituksissa.",

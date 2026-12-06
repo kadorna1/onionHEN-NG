@@ -583,7 +583,7 @@
         "notify.account.already": "This account is already activated",
         "notify.account.failed": "Account activation failed",
         "notify.account.invalid": "Could not read the current user account",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.file_browser.imported_fmt": "Imported %s",
         "notify.file_browser.replaced_fmt": "Replaced %s",
         "notify.file_browser.already_in_place_fmt": "%s is already imported",

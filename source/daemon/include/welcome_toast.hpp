@@ -15,8 +15,11 @@ namespace onion::daemon {
 
 inline std::string make_welcome_toast_json(std::string_view toolbox_uri) {
   char message_buf[256];
+  char product_version[128];
+  std::snprintf(product_version, sizeof(product_version), "%s %s",
+                ONIONHEN_PRODUCT_NAME, ONIONHEN_VERSION);
   std::snprintf(message_buf, sizeof(message_buf),
-                onion_notify_tr("notify.boot.made_by"), ONIONHEN_VERSION);
+                onion_notify_tr("notify.boot.made_by"), product_version);
   const std::string message = message_buf;
   const char *sub_message = onion_notify_tr("notify.boot.welcome");
   const char *action_name = onion_notify_tr("notify.boot.goto_toolbox");

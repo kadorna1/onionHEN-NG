@@ -580,7 +580,7 @@
         "notify.account.already": "Bu hesap zaten etkin",
         "notify.account.failed": "Hesap etkinleştirme başarısız",
         "notify.account.invalid": "Geçerli kullanıcı hesabı okunamadı",
-        "notify.brand": "OnionHEN",
+        "notify.brand": "OnionHEN-NG",
         "notify.pkg.install_started": "Sistem yükleyicisi paketi kabul etti. İlerlemeyi Bildirimler'den takip edin.",
         "notify.pkg.install_failed": "PKG kurulumu başlatılamadı (hata %d).",
         "notify.pkg.install_started_fmt": "%s yükleniyor. İlerlemeyi Bildirimler'den takip edin.",

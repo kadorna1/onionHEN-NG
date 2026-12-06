@@ -161,7 +161,7 @@ jobs:
         with:
           name: OnionHEN-build
           path: |
-            build/bin/OnionHEN.elf
+            build/bin/OnionHEN-NG.elf
             build/bin/elfldr-ps5.elf
             build/bin/kstuff.elf
             build/bin/SHA256SUMS.txt
@@ -211,7 +211,7 @@ jobs:
             if [ -n "$stable" ]; then
               echo "- Changes since $stable: [\`$stable...$short\`]($url/compare/$stable...$GITHUB_SHA)"
             fi
-            echo "- \`OnionHEN.elf\` SHA-256: \`$(sha256sum OnionHEN.elf | cut -d' ' -f1)\`"
+            echo "- \`OnionHEN-NG.elf\` SHA-256: \`$(sha256sum OnionHEN-NG.elf | cut -d' ' -f1)\`"
           } > notes.md
 
           if gh release view "$tag" >/dev/null 2>&1; then
@@ -221,11 +221,11 @@ jobs:
               [ -n "$asset" ] && gh release delete-asset "$tag" "$asset" --yes
             done < <(gh release view "$tag" --json assets --jq '.assets[].name')
             gh release edit "$tag" --title "Nightly build $today ($short)" --notes-file notes.md --prerelease
-            gh release upload "$tag" OnionHEN.elf
+            gh release upload "$tag" OnionHEN-NG.elf
           else
             # First publish for today: drop any stale orphan tag, then create.
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" >/dev/null 2>&1 || true
-            gh release create "$tag" OnionHEN.elf --target "$GITHUB_SHA" --prerelease \
+            gh release create "$tag" OnionHEN-NG.elf --target "$GITHUB_SHA" --prerelease \
               --title "Nightly build $today ($short)" --notes-file notes.md
           fi
 
