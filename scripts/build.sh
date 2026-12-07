@@ -317,6 +317,9 @@ build_companion_payloads() {
   make -C "${elfldr_source}" -j"${JOBS}" all PS5_PAYLOAD_SDK="${PS5_PAYLOAD_SDK}"
   [[ -s "${elfldr_source}/elfldr-ps5.elf" ]] || die "elfldr build did not produce elfldr-ps5.elf"
   cp -f "${elfldr_source}/elfldr-ps5.elf" "${BIN}/elfldr-ps5.elf"
+  # Apply the SDK/firmware compatibility wrappers even in direct CI builds;
+  # sync_dependencies.sh is not part of every build path.
+  python3 "${ROOT}/scripts/patch_kstuff_ng.py"
   make -C "${kstuff_source}" clean
   make -C "${kstuff_source}" -j"${JOBS}" all PS5_PAYLOAD_SDK="${PS5_PAYLOAD_SDK}"
   [[ -s "${kstuff_source}/kstuff.elf" ]] || die "kstuff-ng build did not produce kstuff.elf"
