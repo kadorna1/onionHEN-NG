@@ -1,45 +1,46 @@
-# OnionHEN-NG 1.0.0 Hotfix 4 candidate
+# OnionHEN-NG v1.0.0-gamma
 
-Hotfix 4 candidate based on stable OnionHEN-NG 1.0.0 Hotfix 3 and upstream OnionHEN 1.0.0-beta2, with kstuff-ng v1.04 integrated.
+Prepared stable release based on the tested Rest Mode recovery work. The version advances from the published 1.0.0-h4 release to gamma, the next Greek-letter stage after alpha and beta. The planned GitHub release is stable (prerelease disabled).
 
-## What changed for this release
+## Quickstart / TL;DR
 
-| Area | Change |
-| --- | --- |
-| Upstream base | Carried forward the beta2 XML game patches and cheats, HFR/VRR 120Hz controls, unified file browser and payload manager, experimental SPRX support, 4.03 OTA option, and startup, Rest Mode, plugin, and game-overlay fixes. The experimental 11.6 Control Center patch and embedded WebUI remain removed. |
-| Kernel payload | Updated the pinned recursive submodule to the kadorna1 kstuff-ng fork based on upstream v1.04. The build produces both a standalone `kstuff.elf` and an embedded copy in OnionHEN's bootstrapper. |
-| Upstream kstuff-ng fixes | Carries the complete upstream v1.04 core, FPKG, loader, uELF, crypto-adapter, and build-system changes; the full source-level change list is in the Hotfix 4 release notes. |
-| SDK compatibility | Added `scripts/patch_kstuff_ng.py`, called by `scripts/sync_dependencies.sh`, to adapt v1.04 to PS5 Payload SDK v0.45 while preserving the fork's firmware 2.50 anchor correction: it supplies the SDK homebrew include and library paths, replaces the removed security-flag helpers with `kernel_copyout`/`kernel_copyin`, and limits the R0GDB anchor correction to firmware 2.50. |
-| Bootstrap behavior | The bootstrapper checks the kstuff `mprotect` capability first. If kstuff is already active, it keeps that instance. Otherwise it sends the embedded ELF through the external first-hop loader on port 9021, waits for the capability to become active, and reports an error if loading fails. |
-| Loader chain | Includes `elfldr-ps5.elf` as an optional fallback listener on port 9021. After startup, OnionHEN uses its private loader on port 9020 for runtime services and later payload launches. |
-| Version notifications | `source/cmake/GenerateVersionHeader.cmake` now prefers a semantic version tag on the checked-out commit, even when the CI checkout has uninitialized submodules. Tagged release builds therefore show the release version instead of a dirty label. Untagged builds show the nearest version tag, branch, and short commit. The generated version is used by the welcome notification and the ShellUI version display. |
-| Build and CI | `.github/workflows/nightly.yml` builds pushes to `main` and version tags, runs the host unit tests, and uploads the four release files. `scripts/build.sh` stages the main ELF, first-hop loader, kstuff payload, and SHA-256 manifest. The stable GitHub release is published from the successful `1.0.0` tag build. |
+- Load only **OnionHEN-NG.elf** with your preferred jailbreak payload method.
+- **elfldr-ps5.elf** and **kstuff.elf** are optional fallback downloads; neither is required for normal startup.
+
+## Changes since 1.0.0-h4
+
+- **Rest Mode recovery:** detects the console firmware before interpreting suspend state, recovers ShellUI and Toolbox services after wake, and avoids mistaking an awake ShellUI restart for a Rest Mode resume.
+- **Firmware-aware suspend state handling:** detects firmware and uses the verified SceSystemStateMgrInfo profile across firmware 1.00–13.60. Unsupported firmware is logged and state tracking is disabled rather than using unverified values.
+- **kstuff-ng suspend fix:** uses the SDK IOMMU kernel-copy path for security-flag writes on firmware 7.00 and newer, keeping the older kernel-copy path below 7.00. The same patch is applied by direct builds and CI.
+- **ShellUI and injection lifecycle:** adds a process lock to prevent duplicate ShellUI instances, improves readiness and resume tracking, and makes Toolbox injection and Remote Play pairing cleanup safer.
+- **Release identity:** a build from the exact v1.0.0-gamma tag reports OnionHEN-NG v1.0.0-gamma in notifications without a dirty or nightly suffix.
+
+The full source-level changelog and validation details are in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## Runtime requirements
 
 - A jailbroken PS5 and a compatible kernel exploit are required; OnionHEN does not include an exploit.
-- After each cold boot, load only `OnionHEN-NG.elf` with your preferred loading method. `elfldr-ps5.elf` and `kstuff.elf` are optional fallback downloads and are not required for normal startup.
+- After each cold boot, load only **OnionHEN-NG.elf** with your preferred loading method. The other two ELFs are optional fallbacks.
 - OnionHEN automatically loads its embedded kstuff-ng v1.04 payload only when the kstuff capability is not already active.
 - OnionHEN plugin API v0.0.3 is required. Plugins built for API v0.0.1 or v0.0.2 are incompatible.
 - Do not run OnionHEN with etaHEN, CheatRunner, PHU Tools, YonCore, or Kylin Core. OnionHEN exits when it detects stock competing injectors.
 
 ## Build from source
 
-Use the PS5 Payload SDK v0.45 and the pinned submodules:
+Use PS5 Payload SDK v0.45 and the pinned submodules. Check out the exact release tag to embed the clean version string:
 
-```sh
-export PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk
-./scripts/build.sh --release --jobs 8
-```
+    git checkout v1.0.0-gamma
+    export PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk
+    ./scripts/build.sh --release --jobs 8
 
-The build script synchronizes kstuff-ng and elfldr, applies the local kstuff compatibility patch, builds the standalone payloads, embeds kstuff into the bootstrapper, and stages the release outputs under `build/bin/`. CI also builds the host test suite. The release manifest covers all three ELF files.
+The build synchronizes kstuff-ng and elfldr, applies the kstuff compatibility patch, builds the standalone payloads, embeds kstuff into the bootstrapper, and stages outputs under build/bin/.
 
 ## Release files
 
-- `OnionHEN-NG.elf` — main payload with embedded kstuff-ng v1.04
-- `elfldr-ps5.elf` — optional first-hop fallback loader for port 9021
-- `kstuff.elf` — optional standalone kstuff-ng v1.04 fallback payload
-- `SHA256SUMS.txt` — SHA-256 checksums for the ELF files
+- **OnionHEN-NG.elf** — main payload with embedded kstuff-ng v1.04
+- **elfldr-ps5.elf** — optional first-hop fallback loader for port 9021
+- **kstuff.elf** — optional standalone kstuff-ng v1.04 fallback payload
+- **SHA256SUMS.txt** — SHA-256 checksums for the ELF files
 
 ## Donations
 
@@ -47,8 +48,9 @@ If this work is useful to you, donations are welcome: [PayPal.me/imsobrokeitsnot
 
 ## Credits for this fork
 
-- [kadorna1](https://github.com/kadorna1) — OnionHEN-NG integration and the firmware-specific Rest Mode state selection.
-- [aydencharles](https://github.com/aydencharles) and OnionHEN contributors — upstream project and Rest Mode lifecycle changes.
+- [kadorna1](https://github.com/kadorna1) — OnionHEN-NG integration and firmware-specific Rest Mode recovery work.
+- [aydencharles](https://github.com/aydencharles) and OnionHEN contributors — upstream project and ShellUI/Rest Mode lifecycle changes.
+- [EchoStretch](https://github.com/EchoStretch) and kstuff-ng contributors — kernel payload and firmware compatibility work.
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Original fork README (preserved verbatim)
