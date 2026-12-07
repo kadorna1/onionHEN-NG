@@ -1,13 +1,13 @@
 name: Nightly build
 
-# Every push to main runs the build and host unit tests as a CI gate without
-# publishing. Once a day at 23:00 Asia/Shanghai (or on manual dispatch), main
-# is built and published as a dated pre-release (`nightly-YYYY-MM-DD`) whenever
+# Every push to main or the rest-mode testing branch runs the build and host
+# unit tests as a CI gate without publishing. Once a day at 23:00 Asia/Shanghai
+# (or on manual dispatch), main is built and published as a dated pre-release (`nightly-YYYY-MM-DD`) whenever
 # new commits have landed since the previous dated nightly. Older dated nightly
 # releases beyond KEEP_NIGHTLIES are pruned automatically.
 on:
   push:
-    branches: [main]
+    branches: [main, testing/rest-mode-446944d8]
     tags: ["[0-9]*", "v[0-9]*"]
   schedule:
     - cron: "0 15 * * *" # 23:00 Asia/Shanghai
