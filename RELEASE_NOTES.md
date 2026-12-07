@@ -1,6 +1,6 @@
 # OnionHEN-NG v1.0.0-gamma
 
-**Release class:** Stable (publish with GitHub prerelease disabled)
+**Release class:** Stable GitHub release (not marked as a prerelease)
 
 **Previous release:** 1.0.0-h4
 

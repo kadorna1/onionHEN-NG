@@ -1,6 +1,6 @@
 # OnionHEN-NG v1.0.0-gamma
 
-Prepared stable release based on the tested Rest Mode recovery work. The version advances from the published 1.0.0-h4 release to gamma, the next Greek-letter stage after alpha and beta. The planned GitHub release is stable (prerelease disabled).
+Stable release based on the tested Rest Mode recovery work. The version advances from the published 1.0.0-h4 release to gamma, the next Greek-letter stage after alpha and beta. The GitHub release is marked stable (prerelease disabled).
 
 ## Quickstart / TL;DR
 
